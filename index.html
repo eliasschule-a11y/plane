@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>2D Flugsimulator</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #87CEEB;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Flugzeug
+const plane = {
+  x: 100,
+  y: canvas.height / 2,
+  width: 80,
+  height: 40,
+  speed: 5,
+  dy: 0
+};
+
+// Wolken
+const clouds = [];
+for (let i = 0; i < 5; i++) {
+  clouds.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * (canvas.height / 2),
+    width: 120,
+    height: 60,
+    speed: 1 + Math.random() * 2
+  });
+}
+
+// Tastatursteuerung
+const keys = {};
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+function update() {
+  // Flugzeugbewegung
+  if (keys['ArrowUp']) plane.dy = -plane.speed;
+  else if (keys['ArrowDown']) plane.dy = plane.speed;
+  else plane.dy = 0;
+  plane.y += plane.dy;
+
+  // Bildschirmbegrenzung
+  if (plane.y < 0) plane.y = 0;
+  if (plane.y + plane.height > canvas.height) plane.y = canvas.height - plane.height;
+
+  // Wolken bewegen
+  clouds.forEach(cloud => {
+    cloud.x -= cloud.speed;
+    if (cloud.x + cloud.width < 0) {
+      cloud.x = canvas.width + Math.random() * 200;
+      cloud.y = Math.random() * (canvas.height / 2);
+    }
+  });
+}
+
+function drawPlane() {
+  ctx.fillStyle = 'red';
+  ctx.beginPath();
+  ctx.moveTo(plane.x, plane.y + plane.height / 2);
+  ctx.lineTo(plane.x + plane.width, plane.y);
+  ctx.lineTo(plane.x + plane.width, plane.y + plane.height);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawCloud(cloud) {
+  ctx.fillStyle = 'white';
+  ctx.beginPath();
+  ctx.ellipse(cloud.x, cloud.y, cloud.width/2, cloud.height/2, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Wolken zeichnen
+  clouds.forEach(drawCloud);
+  // Flugzeug zeichnen
+  drawPlane();
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
